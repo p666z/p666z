@@ -1,0 +1,282 @@
+/* ============================================================
+   P666Z — Halloween Theme (Lazy-Loaded)
+   Palette: Orange, Deep Purple, Midnight Black, Lavender, Amber
+   ============================================================ */
+
+:root[data-season="halloween"] {
+  color-scheme: dark;
+  --page: #0d0817;
+  --page-grad:
+    radial-gradient(circle at 12% 16%, rgba(255, 122, 24, 0.2), transparent 36%),
+    radial-gradient(circle at 86% 12%, rgba(122, 59, 191, 0.34), transparent 40%),
+    radial-gradient(circle at 50% 92%, rgba(245, 166, 35, 0.14), transparent 42%),
+    linear-gradient(180deg, #0b0614 0%, #150c26 52%, #090512 100%);
+  --surface: rgba(24, 14, 42, 0.84);
+  --surface-solid: #180e2a;
+  --surface-soft: rgba(62, 34, 98, 0.42);
+  --ink: #e9e0f5;
+  --ink-strong: #fff6e8;
+  --muted: #b5a3d4;
+  --line: rgba(196, 167, 245, 0.18);
+  --line-strong: rgba(255, 138, 36, 0.34);
+  --accent: #ff7a18;
+  --accent-strong: #ffae42;
+  --accent-2: #c4a7f5;
+  --accent-soft: rgba(255, 122, 24, 0.17);
+  --accent-text: #160a24;
+  --like-color: #ff8c2e;
+  --like-soft: rgba(255, 122, 24, 0.18);
+  --status-color: #f5a623;
+  --header-bg: rgba(13, 8, 23, 0.84);
+  --shadow-lg: 0 32px 84px -18px rgba(0, 0, 0, 0.72), 0 0 42px rgba(255, 122, 24, 0.12);
+  --shadow-md: 0 18px 44px -12px rgba(0, 0, 0, 0.56);
+  --shadow-sm: 0 8px 22px -6px rgba(0, 0, 0, 0.42);
+}
+
+/* Seasonal Logo Transformation */
+[data-season="halloween"] .brand-mark {
+  background: linear-gradient(145deg, #ff9d2e, #ff5e00 58%, #5b2a86);
+  color: #160a24;
+  box-shadow: 0 0 22px rgba(255, 122, 24, 0.48);
+}
+
+[data-season="halloween"] .brand-name {
+  background: linear-gradient(90deg, #ff9e3d, #e1c7ff);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+[data-season="halloween"] .hw-logo-hat {
+  width: 38px;
+  height: 31px;
+  top: -17px;
+  inset-inline-start: -10px;
+  transform: rotate(-10deg);
+  animation: hwHatBob 4s ease-in-out infinite;
+}
+
+[data-season="halloween"] .hw-logo-pk {
+  width: 24px;
+  height: 24px;
+  filter: drop-shadow(0 0 8px rgba(255, 140, 20, 0.65));
+}
+
+[data-season="halloween"] .hw-portrait-hat {
+  width: 118px;
+  height: 92px;
+  top: -28px;
+  inset-inline-start: 4px;
+  transform: rotate(-14deg);
+}
+
+[data-season="halloween"] .profile-card {
+  box-shadow: var(--shadow-lg), inset 0 1px 0 rgba(255, 196, 120, 0.16);
+}
+
+[data-season="halloween"] .orbit-two {
+  border-color: rgba(255, 138, 36, 0.55);
+}
+
+[data-season="halloween"] .hw-card-bat {
+  width: 72px;
+  height: 44px;
+  top: -20px;
+  inset-inline-end: -22px;
+  transform: rotate(12deg);
+  animation: hwFloat 4.2s ease-in-out infinite;
+}
+
+[data-season="halloween"] .name-highlight {
+  text-shadow: 0 0 32px rgba(255, 122, 24, 0.36);
+}
+
+[data-season="halloween"] .social-card:hover {
+  box-shadow: 0 18px 40px -12px rgba(0, 0, 0, 0.6), 0 0 24px rgba(255, 122, 24, 0.18);
+}
+
+/* Corner Webs */
+.hw-corner-web {
+  position: absolute;
+  top: 0;
+  width: clamp(160px, 22vw, 290px);
+  height: clamp(160px, 22vw, 290px);
+  opacity: 0.78;
+}
+
+.hw-web-tl {
+  left: 0;
+}
+
+.hw-web-tr {
+  right: 0;
+  transform: scaleX(-1);
+}
+
+/* Mystic Crescent Moon */
+.hw-moon-wrap {
+  position: absolute;
+  top: 84px;
+  left: clamp(4px, 1.2vw, 32px);
+  width: clamp(82px, 9.5vw, 152px);
+  opacity: 0.86;
+  filter: drop-shadow(0 0 28px rgba(245, 196, 81, 0.32));
+  animation: hwMoonGlow 6s ease-in-out infinite alternate;
+}
+
+/* Hanging Spiders */
+.hw-hanging-spider {
+  position: absolute;
+  top: 0;
+  transform-origin: top center;
+}
+
+.hw-spider-1 {
+  right: clamp(6px, 1.4vw, 36px);
+  width: 52px;
+  animation: hwSpiderSwing 5.8s ease-in-out infinite;
+}
+
+.hw-spider-2 {
+  left: clamp(110px, 14vw, 190px);
+  width: 38px;
+  opacity: 0.78;
+  animation: hwSpiderSwing 7.2s ease-in-out -2s infinite;
+}
+
+/* Bats flying gently */
+.hw-bat {
+  position: absolute;
+  filter: drop-shadow(0 8px 16px rgba(0, 0, 0, 0.5));
+}
+
+.hw-bat-1 {
+  top: 16%;
+  left: 42%;
+  width: 68px;
+  opacity: 0.74;
+  animation: hwBatDrift 16s ease-in-out infinite;
+}
+
+.hw-bat-2 {
+  top: 38%;
+  right: 8px;
+  width: 48px;
+  opacity: 0.68;
+  animation: hwBatDrift 19s ease-in-out -6s infinite reverse;
+}
+
+.hw-bat-3 {
+  top: 66%;
+  left: 6px;
+  width: 44px;
+  opacity: 0.62;
+  animation: hwBatDrift 22s ease-in-out -10s infinite;
+}
+
+.hw-bat-wing-l,
+.hw-bat-wing-r {
+  transform-origin: 60px 38px;
+  animation: hwWingFlap 0.9s ease-in-out infinite alternate;
+}
+
+.hw-bat-wing-r {
+  animation-name: hwWingFlapR;
+}
+
+/* Floating Ghost tucked cleanly in clear upper-right margin */
+.hw-ghost-1 {
+  position: absolute;
+  top: 108px;
+  right: clamp(2px, 0.8vw, 24px);
+  width: clamp(50px, 5vw, 84px);
+  opacity: 0.82;
+  filter: drop-shadow(0 0 20px rgba(196, 167, 245, 0.4));
+  animation: hwGhostFloat 6.5s ease-in-out infinite;
+}
+
+/* Corner Pumpkins with warm glow */
+.hw-pumpkin-corner {
+  position: absolute;
+  bottom: -16px;
+  filter: drop-shadow(0 0 32px rgba(255, 118, 18, 0.34));
+}
+
+.hw-pk-left {
+  left: clamp(-12px, 0.8vw, 24px);
+  width: clamp(92px, 9.5vw, 158px);
+}
+
+.hw-pk-right {
+  right: clamp(-14px, 0.6vw, 24px);
+  width: clamp(78px, 7.6vw, 126px);
+  transform: scaleX(-1);
+}
+
+.hw-jack-glow {
+  animation: hwPumpkinPulse 2.8s ease-in-out infinite alternate;
+}
+
+.hw-mist {
+  position: absolute;
+  inset-inline: 0;
+  bottom: 0;
+  height: 180px;
+  background: linear-gradient(0deg, rgba(91, 42, 134, 0.24), transparent);
+}
+
+@keyframes hwHatBob {
+  0%, 100% { transform: rotate(-10deg) translateY(0); }
+  50% { transform: rotate(-6deg) translateY(-2px); }
+}
+
+@keyframes hwSpiderSwing {
+  0%, 100% { transform: rotate(-4deg) translateY(0); }
+  50% { transform: rotate(4deg) translateY(14px); }
+}
+
+@keyframes hwBatDrift {
+  0%, 100% { transform: translate(0, 0) scale(1); }
+  33% { transform: translate(34px, -18px) scale(1.04); }
+  66% { transform: translate(-24px, 12px) scale(0.96); }
+}
+
+@keyframes hwWingFlap {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(-14deg); }
+}
+
+@keyframes hwWingFlapR {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(14deg); }
+}
+
+@keyframes hwGhostFloat {
+  0%, 100% { transform: translateY(0) rotate(-3deg); }
+  50% { transform: translateY(-18px) rotate(3deg); }
+}
+
+@keyframes hwMoonGlow {
+  from { opacity: 0.78; }
+  to { opacity: 0.98; }
+}
+
+@keyframes hwPumpkinPulse {
+  from { opacity: 0.8; filter: brightness(0.92); }
+  to { opacity: 1; filter: brightness(1.18); }
+}
+
+@keyframes hwFloat {
+  0%, 100% { transform: rotate(12deg) translateY(0); }
+  50% { transform: rotate(6deg) translateY(-5px); }
+}
+
+@media (max-width: 760px) {
+  .hw-moon-wrap { top: 68px; left: 8px; width: 82px; opacity: 0.55; }
+  .hw-spider-2, .hw-bat-1, .hw-ghost-1 { display: none; }
+  .hw-spider-1 { width: 44px; right: 8px; opacity: 0.72; }
+  .hw-pk-right { display: none; }
+  .hw-pk-left { width: 92px; left: -12px; opacity: 0.82; }
+  .hw-corner-web { width: 120px; height: 120px; opacity: 0.52; }
+  .hw-portrait-hat { width: 96px; height: 76px; top: -22px; }
+}

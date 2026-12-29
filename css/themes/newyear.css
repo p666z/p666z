@@ -1,0 +1,193 @@
+/* ============================================================
+   P666Z — New Year Theme (Lazy-Loaded)
+   Palette: Midnight Navy, Champagne Gold, Silver, Crisp White
+   ============================================================ */
+
+:root[data-season="newyear"] {
+  color-scheme: dark;
+  --page: #080e1f;
+  --page-grad:
+    radial-gradient(circle at 18% 12%, rgba(242, 201, 107, 0.2), transparent 36%),
+    radial-gradient(circle at 82% 18%, rgba(143, 177, 235, 0.22), transparent 38%),
+    radial-gradient(circle at 50% 88%, rgba(37, 57, 102, 0.56), transparent 46%),
+    linear-gradient(180deg, #070b18 0%, #0d1630 56%, #060a14 100%);
+  --surface: rgba(15, 25, 52, 0.84);
+  --surface-solid: #0f1934;
+  --surface-soft: rgba(242, 201, 107, 0.1);
+  --ink: #e5ebf5;
+  --ink-strong: #fff9e8;
+  --muted: #a9b8d4;
+  --line: rgba(242, 201, 107, 0.22);
+  --line-strong: rgba(242, 201, 107, 0.42);
+  --accent: #f2c96b;
+  --accent-strong: #ffe7a3;
+  --accent-2: #dbe4f0;
+  --accent-soft: rgba(242, 201, 107, 0.16);
+  --accent-text: #0a1226;
+  --like-color: #f2c96b;
+  --like-soft: rgba(242, 201, 107, 0.18);
+  --status-color: #f2c96b;
+  --header-bg: rgba(8, 14, 31, 0.86);
+  --shadow-lg: 0 32px 84px -18px rgba(0, 0, 0, 0.72), 0 0 44px rgba(242, 201, 107, 0.14);
+  --shadow-md: 0 18px 44px -12px rgba(0, 0, 0, 0.56);
+  --shadow-sm: 0 8px 22px -6px rgba(0, 0, 0, 0.42);
+}
+
+/* Seasonal Logo Transformation */
+[data-season="newyear"] .brand-mark {
+  background: linear-gradient(145deg, #fff0a6, #d49e2a);
+  color: #0a1226;
+  box-shadow: 0 0 22px rgba(242, 201, 107, 0.46);
+}
+
+[data-season="newyear"] .brand-name {
+  background: linear-gradient(90deg, #fff3c4, #e2eaf5, #f2c96b);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+[data-season="newyear"] .ny-logo-hat {
+  width: 34px;
+  height: 34px;
+  top: -21px;
+  inset-inline-start: -8px;
+  transform: rotate(-12deg);
+}
+
+[data-season="newyear"] .ny-logo-sparkle {
+  width: 24px;
+  height: 24px;
+  animation: nySparkleSpin 5s ease-in-out infinite alternate;
+}
+
+[data-season="newyear"] .ny-portrait-hat {
+  width: 108px;
+  height: 108px;
+  top: -42px;
+  inset-inline-start: 14px;
+  transform: rotate(-12deg);
+}
+
+[data-season="newyear"] .ny-card-sparkle {
+  width: 56px;
+  height: 56px;
+  top: -22px;
+  inset-inline-end: -18px;
+  animation: nySparkleSpin 4.5s ease-in-out infinite alternate;
+}
+
+[data-season="newyear"] .orbit-two {
+  border-color: rgba(242, 201, 107, 0.62);
+}
+
+/* Fireworks */
+.ny-firework {
+  position: absolute;
+  transform-origin: center;
+  animation: nyFireworkBurst 5.2s ease-out infinite;
+}
+
+.ny-fw-1 {
+  top: 72px;
+  left: clamp(16px, 4vw, 68px);
+  width: clamp(120px, 15vw, 200px);
+}
+
+.ny-fw-2 {
+  top: 120px;
+  right: clamp(12px, 3vw, 56px);
+  width: clamp(110px, 13vw, 178px);
+  animation-delay: -2.1s;
+}
+
+.ny-fw-3 {
+  bottom: 110px;
+  left: clamp(18px, 6vw, 90px);
+  width: clamp(92px, 11vw, 148px);
+  animation-delay: -3.6s;
+}
+
+/* Metallic Balloons tucked cleanly into bottom-right outer edge */
+.ny-balloons-corner {
+  position: absolute;
+  bottom: -22px;
+  right: clamp(-18px, 0.4vw, 18px);
+  width: clamp(72px, 6.8vw, 128px);
+  animation: nyBalloonFloat 6.2s ease-in-out infinite;
+}
+
+/* Ribbons */
+.ny-ribbon-top {
+  position: absolute;
+  top: 86px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 240px;
+  opacity: 0.45;
+}
+
+.ny-ribbon-bottom {
+  position: absolute;
+  bottom: 36px;
+  left: clamp(16px, 3vw, 48px);
+  width: 190px;
+  opacity: 0.55;
+  transform: rotate(-8deg);
+}
+
+/* Dynamic Year Countdown Badge */
+.ny-countdown-badge {
+  position: absolute;
+  bottom: 24px;
+  left: clamp(16px, 3vw, 44px);
+  width: clamp(134px, 14vw, 180px);
+  opacity: 0.92;
+  filter: drop-shadow(0 12px 26px rgba(0, 0, 0, 0.45));
+}
+
+/* Confetti */
+.ny-confetti-field {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+
+.ny-confetti-piece {
+  position: absolute;
+  top: -20px;
+  opacity: 0.82;
+  animation: nyConfettiFall linear infinite;
+}
+
+@keyframes nyFireworkBurst {
+  0% { transform: scale(0.35) rotate(0deg); opacity: 0; }
+  25% { opacity: 0.95; }
+  65% { transform: scale(1.06) rotate(12deg); opacity: 0.72; }
+  100% { transform: scale(1.22) rotate(18deg); opacity: 0; }
+}
+
+@keyframes nyConfettiFall {
+  0% { transform: translateY(-20px) rotate(0deg); opacity: 0; }
+  12% { opacity: 0.85; }
+  88% { opacity: 0.75; }
+  100% { transform: translateY(108vh) rotate(540deg); opacity: 0; }
+}
+
+@keyframes nyBalloonFloat {
+  0%, 100% { transform: translateY(0) rotate(-2deg); }
+  50% { transform: translateY(-14px) rotate(2deg); }
+}
+
+@keyframes nySparkleSpin {
+  from { transform: scale(0.9) rotate(-8deg); opacity: 0.82; }
+  to { transform: scale(1.1) rotate(8deg); opacity: 1; }
+}
+
+@media (max-width: 760px) {
+  .ny-ribbon-top, .ny-ribbon-bottom, .ny-fw-3, .ny-countdown-badge { display: none; }
+  .ny-fw-1 { width: 100px; top: 68px; left: 4px; opacity: 0.7; }
+  .ny-fw-2 { width: 92px; top: 110px; right: 4px; opacity: 0.65; }
+  .ny-balloons-corner { width: 82px; right: -8px; opacity: 0.8; }
+  .ny-portrait-hat { width: 86px; height: 86px; top: -34px; }
+}

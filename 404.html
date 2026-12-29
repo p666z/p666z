@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>P666Z — جارٍ التوجيه</title>
+  <script>
+    (function () {
+      var path = window.location.pathname.replace(/\/+$/, '');
+      if (path.endsWith('/admin') || path.endsWith('/p666z/p666z')) {
+        window.location.replace('/p666z/admin/' + window.location.search + window.location.hash);
+        return;
+      }
+      // Graceful fallback for unknown paths under /p666z/
+      if (path.startsWith('/p666z/')) {
+        window.location.replace('/p666z/');
+      }
+    })();
+  </script>
+</head>
+<body style="background:#0f1311;color:#dde5df;font-family:system-ui,sans-serif;display:grid;place-items:center;min-height:100vh;margin:0;text-align:center;">
+  <div>
+    <h1 style="margin:0 0 8px;">جارٍ تحويلك إلى الصفحة المطلوبة</h1>
+    <p style="margin:0;color:#93a198;">
+      <a href="/p666z/" style="color:#78b393;">الموقع الرئيسي</a> ·
+      <a href="/p666z/admin/" style="color:#78b393;">لوحة الإدارة</a>
+    </p>
+  </div>
+</body>
+</html>

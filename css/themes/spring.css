@@ -1,0 +1,181 @@
+/* ============================================================
+   P666Z — Spring Blossom Theme (Lazy-Loaded)
+   Palette: Blossom Pink, Fresh Botanical Sage, Sunlight Cream
+   ============================================================ */
+
+:root[data-season="spring"] {
+  color-scheme: light;
+  --page: #fbf5f6;
+  --page-grad:
+    radial-gradient(circle at 12% 14%, rgba(244, 154, 180, 0.24), transparent 38%),
+    radial-gradient(circle at 86% 22%, rgba(100, 171, 139, 0.2), transparent 40%),
+    linear-gradient(180deg, #fff9fa 0%, #f5f0f2 55%, #eef5f1 100%);
+  --surface: rgba(255, 252, 253, 0.9);
+  --surface-solid: #fffcfd;
+  --surface-soft: #f5e6eb;
+  --ink: #2c312e;
+  --ink-strong: #1a211d;
+  --muted: #69706b;
+  --line: rgba(212, 108, 140, 0.16);
+  --line-strong: rgba(77, 143, 114, 0.28);
+  --accent: #d45d82;
+  --accent-strong: #39755a;
+  --accent-2: #4d8f72;
+  --accent-soft: #fbe5ec;
+  --accent-text: #ffffff;
+  --like-color: #d9527d;
+  --like-soft: #fde6ee;
+  --status-color: #4d8f72;
+  --header-bg: rgba(251, 245, 246, 0.84);
+  --shadow-lg: 0 30px 76px -18px rgba(176, 82, 112, 0.16);
+  --shadow-md: 0 16px 38px -12px rgba(77, 143, 114, 0.14);
+  --shadow-sm: 0 6px 18px -6px rgba(176, 82, 112, 0.08);
+}
+
+/* Seasonal Logo Transformation */
+[data-season="spring"] .brand-mark {
+  background: linear-gradient(145deg, #ee8aa9, #4d8f72);
+  color: #ffffff;
+  box-shadow: 0 8px 20px -6px rgba(212, 93, 130, 0.42);
+}
+
+[data-season="spring"] .sp-logo-bloom {
+  width: 28px;
+  height: 28px;
+  top: -11px;
+  inset-inline-start: -9px;
+}
+
+[data-season="spring"] .sp-logo-bf {
+  width: 24px;
+  height: 20px;
+}
+
+[data-season="spring"] .sp-portrait-bloom {
+  width: 72px;
+  height: 72px;
+  top: -10px;
+  inset-inline-start: 10px;
+  animation: spBloomBreathe 5s ease-in-out infinite alternate;
+}
+
+[data-season="spring"] .sp-card-bf {
+  width: 60px;
+  height: 50px;
+  top: -22px;
+  inset-inline-end: -18px;
+  transform: rotate(14deg);
+  animation: spButterflyHover 4.5s ease-in-out infinite;
+}
+
+/* Ambient Elements */
+.sp-petals-field {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+
+.sp-falling-petal {
+  position: absolute;
+  top: -32px;
+  opacity: 0.78;
+  animation: spPetalFall linear infinite;
+}
+
+.sp-falling-petal svg {
+  width: 100%;
+  height: 100%;
+}
+
+.sp-branch-tl {
+  position: absolute;
+  top: 72px;
+  left: -12px;
+  width: clamp(160px, 21vw, 270px);
+  opacity: 0.92;
+}
+
+.sp-butterfly {
+  position: absolute;
+}
+
+.sp-bf-1 {
+  top: 22%;
+  right: clamp(18px, 4vw, 68px);
+  width: clamp(58px, 6vw, 84px);
+  animation: spButterflyFloat 11s ease-in-out infinite;
+}
+
+.sp-bf-2 {
+  top: 62%;
+  left: clamp(12px, 3vw, 48px);
+  width: clamp(46px, 5vw, 66px);
+  opacity: 0.8;
+  animation: spButterflyFloat 14s ease-in-out -4s infinite reverse;
+}
+
+.sp-wing-l,
+.sp-wing-r {
+  transform-origin: 55px 46px;
+  animation: spWingBeat 0.85s ease-in-out infinite alternate;
+}
+
+.sp-wing-r {
+  animation-name: spWingBeatR;
+}
+
+.sp-tulip-corner {
+  position: absolute;
+  bottom: -14px;
+  right: clamp(-8px, 0.5vw, 24px);
+  width: clamp(54px, 5.2vw, 92px);
+}
+
+.sp-blossom-corner {
+  position: absolute;
+  bottom: 12px;
+  left: clamp(10px, 2.5vw, 36px);
+  width: clamp(74px, 8vw, 108px);
+  opacity: 0.88;
+}
+
+@keyframes spPetalFall {
+  0% { transform: translateY(-20px) translateX(0) rotate(0deg); opacity: 0; }
+  12% { opacity: 0.85; }
+  50% { transform: translateY(50vh) translateX(28px) rotate(180deg); }
+  88% { opacity: 0.72; }
+  100% { transform: translateY(108vh) translateX(-16px) rotate(360deg); opacity: 0; }
+}
+
+@keyframes spButterflyFloat {
+  0%, 100% { transform: translate(0, 0) rotate(-6deg); }
+  35% { transform: translate(-22px, -24px) rotate(6deg); }
+  70% { transform: translate(18px, -10px) rotate(-4deg); }
+}
+
+@keyframes spButterflyHover {
+  0%, 100% { transform: rotate(14deg) translateY(0); }
+  50% { transform: rotate(8deg) translateY(-6px); }
+}
+
+@keyframes spWingBeat {
+  from { transform: scaleX(1); }
+  to { transform: scaleX(0.62); }
+}
+
+@keyframes spWingBeatR {
+  from { transform: scaleX(1); }
+  to { transform: scaleX(0.62); }
+}
+
+@keyframes spBloomBreathe {
+  from { transform: scale(0.96) rotate(-4deg); }
+  to { transform: scale(1.04) rotate(4deg); }
+}
+
+@media (max-width: 760px) {
+  .sp-bf-1, .sp-bf-2, .sp-blossom-corner { display: none; }
+  .sp-branch-tl { width: 136px; top: 66px; opacity: 0.72; }
+  .sp-tulip-corner { width: 62px; right: 2px; opacity: 0.85; }
+  .sp-portrait-bloom { width: 58px; height: 58px; }
+}

@@ -1,0 +1,362 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#0f1311">
+  <title>P666Z — لوحة الإدارة ومركز التحكم بالثيمات</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%2378b393'/%3E%3Ctext x='32' y='43' text-anchor='middle' fill='%230c140f' font-family='sans-serif' font-size='32' font-weight='700'%3E%D8%B1%3C/text%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../css/admin.css">
+  <script type="module" src="../js/admin.js"></script>
+</head>
+<body>
+  <!-- ============================================================
+       OWNER LOGIN GATE (p666z ONLY)
+       ============================================================ -->
+  <section class="auth-screen" id="auth-screen" aria-labelledby="auth-title">
+    <div class="auth-card">
+      <div class="auth-brand">
+        <span class="auth-mark" aria-hidden="true">ر</span>
+        <div>
+          <h1 id="auth-title">مركز التحكم — P666Z</h1>
+          <p>دخول المالك فقط عبر Firebase Authentication</p>
+        </div>
+      </div>
+
+      <div class="status-banner is-warn" id="auth-mode-notice" hidden>
+        <svg class="icon" viewBox="0 0 24 24"><path d="M12 9v4m0 4h.01M10.3 3.9 1.8 18.4A2 2 0 0 0 3.5 21h17a2 2 0 0 0 1.7-2.6L13.7 3.9a2 2 0 0 0-3.4 0Z"/></svg>
+        <div>
+          <strong>وضع المعاينة المحلية</strong><br>
+          لم يتم ضبط إعدادات Firebase في <code>js/config.js</code> بعد. يمكنك معاينة اللوحة وتجربة الثيمات محلياً، لكن الحماية الخادمية الحقيقية تتطلب ربط مشروع Firebase.
+        </div>
+      </div>
+
+      <div class="status-banner is-danger" id="auth-error" hidden role="alert"></div>
+
+      <form id="login-form" autocomplete="on">
+        <div class="field">
+          <label for="login-username">اسم المستخدم الإداري</label>
+          <input id="login-username" name="username" type="text" value="p666z" readonly autocomplete="username">
+        </div>
+
+        <div class="field" id="login-password-group">
+          <label for="login-password">كلمة المرور</label>
+          <input id="login-password" name="password" type="password" placeholder="أدخل كلمة مرور المدير" required autocomplete="current-password">
+        </div>
+
+        <button class="btn btn-primary btn-block" id="login-submit" type="submit">
+          <svg class="icon" viewBox="0 0 24 24"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
+          <span>تسجيل الدخول</span>
+        </button>
+      </form>
+
+      <button class="btn btn-secondary btn-block" id="enter-local-preview" type="button" hidden style="margin-top:10px;">
+        <span>دخول سريع للمعاينة المحلية</span>
+      </button>
+
+      <div class="auth-divider">
+        <button class="link-btn" id="toggle-bootstrap" type="button">التهيئة الأولى الآمنة للمالك (مرة واحدة فقط)</button>
+      </div>
+
+      <div class="bootstrap-box" id="bootstrap-box" hidden>
+        <p style="margin:0 0 12px;color:var(--muted);font-size:12px;line-height:1.6;">
+          تعمل هذه العملية عبر خادم موثوق (Cloud Function أو Cloudflare Worker) باستخدام مفتاح سري <code>BOOTSTRAP_SECRET</code> محفوظ في بيئة الخادم فقط، وتُغلق تلقائياً للأبد بعد إنشاء حساب المالك.
+        </p>
+        <div class="status-banner" id="bs-status" hidden role="status"></div>
+        <form id="bootstrap-form">
+          <div class="field">
+            <label for="bs-secret">رمز التهيئة السري (من الخادم)</label>
+            <input id="bs-secret" type="password" placeholder="BOOTSTRAP_SECRET" required>
+          </div>
+          <div class="field">
+            <label for="bs-password">كلمة مرور المدير الجديدة (10 أحرف فأكثر)</label>
+            <input id="bs-password" type="password" minlength="10" placeholder="اختر كلمة مرور قوية" required>
+          </div>
+          <button class="btn btn-secondary btn-block" id="bs-submit" type="submit">تهيئة حساب p666z</button>
+        </form>
+      </div>
+
+      <a class="auth-footer-link" href="../">
+        <svg class="icon" viewBox="0 0 24 24"><path d="M19 12H5m7-7-7 7 7 7"/></svg>
+        <span>العودة إلى الموقع العام</span>
+      </a>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       AUTHENTICATED ADMIN SHELL
+       ============================================================ -->
+  <div class="admin-shell" id="admin-shell" hidden>
+    <aside class="sidebar" id="sidebar" aria-label="قائمة لوحة الإدارة">
+      <div class="sidebar-brand">
+        <span class="auth-mark" aria-hidden="true" style="width:38px;height:38px;font-size:18px;border-radius:12px;">ر</span>
+        <div>
+          <strong>P666Z Control</strong>
+          <small>Owner: p666z</small>
+        </div>
+      </div>
+
+      <nav class="nav-list">
+        <button class="nav-item is-active" type="button" data-tab="dashboard">
+          <svg class="icon" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/></svg>
+          <span>لوحة المعلومات</span>
+        </button>
+
+        <button class="nav-item" type="button" data-tab="themes">
+          <svg class="icon" viewBox="0 0 24 24"><path d="M12 2.5a9.5 9.5 0 1 0 0 19c1.4 0 2.5-1.1 2.5-2.5 0-.6-.2-1.2-.6-1.6-.4-.4-.6-.9-.6-1.5 0-1.4 1.1-2.4 2.5-2.4h1.7a4 4 0 0 0 4-4c0-4-4.2-7-9.5-7Z"/><circle cx="7.5" cy="11" r="1"/><circle cx="10.5" cy="7.5" r="1"/><circle cx="15" cy="7.5" r="1"/></svg>
+          <span>Theme Manager</span>
+        </button>
+
+        <button class="nav-item" type="button" data-tab="schedule">
+          <svg class="icon" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+          <span>الجدولة التلقائية</span>
+        </button>
+
+        <button class="nav-item" type="button" data-tab="stats">
+          <svg class="icon" viewBox="0 0 24 24"><path d="M4 19h16M7 16V9m5 7V5m5 11v-4"/></svg>
+          <span>Statistics Manager</span>
+        </button>
+
+        <button class="nav-item" type="button" data-tab="logs">
+          <svg class="icon" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6M8 13h8M8 17h5"/></svg>
+          <span>سجل التعديلات</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="mode-chip is-local" id="backend-mode-chip">
+          <span class="mode-dot" aria-hidden="true"></span>
+          <span id="backend-mode-text">جارٍ التحقق...</span>
+        </div>
+        <a class="btn btn-secondary btn-sm btn-block" href="../" target="_blank" rel="noopener">
+          <svg class="icon" viewBox="0 0 24 24"><path d="M14 4h6v6m-11 4L20 4"/><path d="M18 13v6a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h6"/></svg>
+          <span>عرض الموقع العام</span>
+        </a>
+        <button class="btn btn-danger btn-sm btn-block" id="logout-btn" type="button">
+          <svg class="icon" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4m7 14 5-5-5-5m5 5H9"/></svg>
+          <span>تسجيل الخروج</span>
+        </button>
+      </div>
+    </aside>
+
+    <div class="workspace">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button class="mobile-menu-btn" id="mobile-menu-btn" type="button" aria-label="فتح القائمة">
+            <svg class="icon" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+          </button>
+          <div>
+            <h2 id="topbar-title">لوحة التحكم العامة</h2>
+            <span class="topbar-clock" id="baghdad-clock">بغداد: —</span>
+          </div>
+        </div>
+        <div class="topbar-actions">
+          <button class="btn btn-secondary btn-sm" id="refresh-btn" type="button">
+            <svg class="icon" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-2.64-6.36L21 8"/><path d="M21 3v5h-5"/></svg>
+            <span>تحديث</span>
+          </button>
+        </div>
+      </header>
+
+      <main class="content">
+        <div class="status-banner is-warn" id="workspace-setup-banner" hidden>
+          <svg class="icon" viewBox="0 0 24 24"><path d="M12 9v4m0 4h.01M10.3 3.9 1.8 18.4A2 2 0 0 0 3.5 21h17a2 2 0 0 0 1.7-2.6L13.7 3.9a2 2 0 0 0-3.4 0Z"/></svg>
+          <div>
+            <strong>التغييرات حالياً محفوظة محلياً في متصفحك فقط (Local Preview Mode).</strong>
+            لتفعيل المزامنة الفورية لكل الزوار والحماية الخادمية الحقيقية، أضف إعدادات مشروع Firebase في <code>js/config.js</code> وانشر <code>firestore.rules</code> وخادم التهيئة (<code>functions/</code> أو <code>worker/</code>).
+          </div>
+        </div>
+
+        <!-- TAB: DASHBOARD OVERVIEW -->
+        <section class="tab-panel" data-panel="dashboard">
+          <div class="kpi-grid">
+            <div class="kpi-card">
+              <div class="kpi-label"><span>إجمالي المشاهدات</span><span class="badge badge-info">حي</span></div>
+              <div class="kpi-value" id="kpi-views">—</div>
+              <div class="kpi-sub" id="kpi-views-sub">—</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label"><span>إجمالي الإعجابات</span><span class="badge badge-accent">دعم</span></div>
+              <div class="kpi-value" id="kpi-likes">—</div>
+              <div class="kpi-sub" id="kpi-likes-sub">—</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label"><span>الثيم الحالي</span><span class="badge badge-warn">نشط</span></div>
+              <div class="kpi-value is-arabic" id="kpi-theme">—</div>
+              <div class="kpi-sub" id="kpi-theme-sub">—</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label"><span>الوضع التلقائي</span><span class="badge badge-muted">Asia/Baghdad</span></div>
+              <div class="kpi-value is-arabic" id="kpi-schedule">—</div>
+              <div class="kpi-sub" id="kpi-schedule-sub">—</div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-title">
+              <h4>آخر التعديلات الإدارية</h4>
+              <button class="btn btn-secondary btn-sm" type="button" onclick="document.querySelector('[data-tab=logs]').click()">عرض السجل الكامل</button>
+            </div>
+            <div class="audit-list" id="overview-recent-logs"></div>
+          </div>
+        </section>
+
+        <!-- TAB: THEME MANAGER -->
+        <section class="tab-panel" data-panel="themes" hidden>
+          <div class="panel-header">
+            <div>
+              <h3>Theme Manager — معرض الثيمات الاحتفالية</h3>
+              <p>عاين كل ثيم بملء الشاشة على الموقع الفعلي مع الستيكرات والشعار والخلفيات قبل تفعيله.</p>
+            </div>
+          </div>
+          <div class="theme-grid" id="theme-grid"></div>
+        </section>
+
+        <!-- TAB: AUTOMATIC SCHEDULE -->
+        <section class="tab-panel" data-panel="schedule" hidden>
+          <div class="panel-header">
+            <div>
+              <h3>الجدولة التلقائية حسب توقيت بغداد</h3>
+              <p>فعّل التبديل التلقائي للمناسبات وحدد تواريخ البداية والنهاية وأولوية التداخل.</p>
+            </div>
+            <button class="btn btn-primary" id="save-schedule-btn" type="button">حفظ إعدادات الجدولة</button>
+          </div>
+
+          <div class="toggle-row">
+            <div>
+              <strong style="color:var(--ink-strong);display:block;font-size:15px;">تفعيل التبديل التلقائي للمواسم</strong>
+              <span id="schedule-sim-status" style="color:var(--muted);font-size:12.5px;">—</span>
+            </div>
+            <label class="switch" aria-label="تفعيل التبديل التلقائي للمواسم">
+              <input type="checkbox" id="auto-schedule-toggle">
+              <span class="switch-slider"></span>
+            </label>
+          </div>
+
+          <div class="schedule-list" id="schedule-list"></div>
+        </section>
+
+        <!-- TAB: STATISTICS MANAGER -->
+        <section class="tab-panel" data-panel="stats" hidden>
+          <div class="panel-header">
+            <div>
+              <h3>Statistics Manager — إدارة الإحصائيات</h3>
+              <p>يتم حفظ التفاعلات الحقيقية منفصلة تماماً عن القيم المعدّلة يدوياً (Overrides) حتى لا تُفقد أي بيانات حقيقية.</p>
+            </div>
+          </div>
+
+          <div class="stats-grid">
+            <!-- Likes Card -->
+            <div class="stat-editor-card">
+              <div class="card-title">
+                <h4>الإعجابات (Likes)</h4>
+                <span class="badge badge-accent" id="stat-likes-mode">العدد الحقيقي</span>
+              </div>
+              <div class="stat-readout-row">
+                <div class="stat-readout">
+                  <span>المعروض حالياً في الموقع</span>
+                  <strong id="stat-likes-displayed">—</strong>
+                </div>
+                <div class="stat-readout">
+                  <span>العدد الحقيقي المحفوظ</span>
+                  <strong id="stat-likes-real">—</strong>
+                </div>
+              </div>
+              <div class="field">
+                <label for="input-likes-new">القيمة الجديدة المعروضة</label>
+                <input id="input-likes-new" type="number" min="0" max="100000000" step="1" value="0">
+              </div>
+              <div class="delta-row">
+                <button class="delta-btn" type="button" data-target="input-likes-new" data-delta="1">+1</button>
+                <button class="delta-btn" type="button" data-target="input-likes-new" data-delta="10">+10</button>
+                <button class="delta-btn" type="button" data-target="input-likes-new" data-delta="100">+100</button>
+                <button class="delta-btn" type="button" data-target="input-likes-new" data-delta="-1">-1</button>
+                <button class="delta-btn" type="button" data-target="input-likes-new" data-delta="-10">-10</button>
+                <button class="delta-btn" type="button" data-target="input-likes-new" data-delta="-100">-100</button>
+              </div>
+              <div class="stat-actions">
+                <button class="btn btn-primary" id="save-likes-btn" type="button">حفظ القيمة الجديدة</button>
+                <button class="btn btn-secondary" id="reset-likes-btn" type="button">العودة للعدد الحقيقي</button>
+              </div>
+            </div>
+
+            <!-- Views Card -->
+            <div class="stat-editor-card">
+              <div class="card-title">
+                <h4>المشاهدات / الزيارات (Views)</h4>
+                <span class="badge badge-accent" id="stat-views-mode">العدد الحقيقي</span>
+              </div>
+              <div class="stat-readout-row">
+                <div class="stat-readout">
+                  <span>المعروض حالياً في الموقع</span>
+                  <strong id="stat-views-displayed">—</strong>
+                </div>
+                <div class="stat-readout">
+                  <span>العدد الحقيقي المحفوظ</span>
+                  <strong id="stat-views-real">—</strong>
+                </div>
+              </div>
+              <div class="field">
+                <label for="input-views-new">القيمة الجديدة المعروضة</label>
+                <input id="input-views-new" type="number" min="0" max="100000000" step="1" value="0">
+              </div>
+              <div class="delta-row">
+                <button class="delta-btn" type="button" data-target="input-views-new" data-delta="1">+1</button>
+                <button class="delta-btn" type="button" data-target="input-views-new" data-delta="50">+50</button>
+                <button class="delta-btn" type="button" data-target="input-views-new" data-delta="500">+500</button>
+                <button class="delta-btn" type="button" data-target="input-views-new" data-delta="-1">-1</button>
+                <button class="delta-btn" type="button" data-target="input-views-new" data-delta="-50">-50</button>
+                <button class="delta-btn" type="button" data-target="input-views-new" data-delta="-500">-500</button>
+              </div>
+              <div class="stat-actions">
+                <button class="btn btn-primary" id="save-views-btn" type="button">حفظ القيمة الجديدة</button>
+                <button class="btn btn-secondary" id="reset-views-btn" type="button">العودة للعدد الحقيقي</button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB: AUDIT LOGS -->
+        <section class="tab-panel" data-panel="logs" hidden>
+          <div class="panel-header">
+            <div>
+              <h3>سجل التعديلات (Audit Log)</h3>
+              <p>سجل غير قابل للتعديل أو الحذف يوثّق تغييرات الثيمات والجدولة والإحصائيات.</p>
+            </div>
+          </div>
+          <div class="card">
+            <div class="audit-list" id="audit-list"></div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- LIVE IFRAME PREVIEW MODAL -->
+  <div class="modal-backdrop" id="preview-modal" hidden role="dialog" aria-modal="true" aria-labelledby="preview-modal-title">
+    <div class="modal-box">
+      <div class="modal-bar">
+        <h4 id="preview-modal-title">معاينة حية للثيم</h4>
+        <div class="modal-tools">
+          <div class="viewport-switch" role="group" aria-label="حجم الشاشة">
+            <button type="button" class="is-active" data-vp="desktop">كمبيوتر</button>
+            <button type="button" data-vp="mobile">هاتف</button>
+          </div>
+          <a class="btn btn-secondary btn-sm" id="preview-open-tab" href="../" target="_blank" rel="noopener">فتح في تبويب</a>
+          <button class="btn btn-primary btn-sm" id="preview-activate-btn" type="button">تفعيل هذا الثيم</button>
+          <button class="btn btn-secondary btn-sm" id="preview-close" type="button">إغلاق</button>
+        </div>
+      </div>
+      <div class="preview-frame-stage">
+        <iframe class="preview-iframe" id="preview-iframe" title="معاينة حية للموقع"></iframe>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+</body>
+</html>

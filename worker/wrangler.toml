@@ -1,0 +1,12 @@
+name = "p666z-admin-bootstrap"
+main = "src/index.js"
+compatibility_date = "2025-01-01"
+
+[vars]
+ADMIN_AUTH_EMAIL = "p666z@admin.p666z.local"
+ALLOWED_ORIGIN = "https://p666z.github.io"
+
+# Set these secrets securely via Wrangler (NEVER commit values!):
+#   wrangler secret put BOOTSTRAP_SECRET
+#   wrangler secret put FIREBASE_PROJECT_ID
+#   wrangler secret put FIREBASE_SERVICE_ACCOUNT_JSON

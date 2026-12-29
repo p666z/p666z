@@ -1,0 +1,285 @@
+rules_version = '2';
+
+// ===============================================================
+// Assumed Data Model
+// ===============================================================
+//
+// This security rules file assumes the following data structures:
+//
+// Collection: config
+// Document ID: site (singleton)
+// Access: Public `get`, no `list`, admin-only `create`/`update`, no `delete`
+// Fields:
+//   - activeTheme: string (required, enum: 'default' | 'halloween' | 'christmas' | 'newyear' | 'autumn' | 'spring')
+//   - autoScheduleEnabled: bool (required)
+//   - overlapPriority: list of valid theme strings (required, size <= 6)
+//   - timezone: string (required, must equal 'Asia/Baghdad')
+//   - themeSchedules: map (required, size <= 6, keys subset of valid themes, each value map size <= 20)
+//   - updatedAt: timestamp (required, must equal request.time)
+//   - updatedBy: string (required, must equal 'p666z')
+//
+// Collection: stats
+// Document ID: public (singleton)
+// Access: Public `get`, no `list`, admin-only `create`/`update`, no `delete`
+// Note: Real visitor/like increments from regular users go through a
+//       trusted backend (GAS / Cloud Function via Admin SDK), never directly.
+// Fields:
+//   - realVisitors: int (required, >= 0, <= 1000000000000)
+//   - realLikes: int (required, >= 0, <= 1000000000000)
+//   - visitorsOverride: int | null (required, null or 0 <= value <= 100000000)
+//   - likesOverride: int | null (required, null or 0 <= value <= 100000000)
+//   - useVisitorsOverride: bool (required)
+//   - useLikesOverride: bool (required)
+//   - updatedAt: timestamp (required, must equal request.time)
+//   - updatedBy: string (required, must equal 'p666z')
+//
+// Collection: admins
+// Document ID: {uid} (Firebase Auth UID)
+// Access: Self or admin `get`, no `list`, strictly server-only writes
+// Expected fields (managed exclusively via Firebase Admin SDK):
+//   - role: string ('owner')
+//   - username: string ('p666z')
+//
+// Collection: system
+// Document ID: {docId} (includes `system/bootstrap` lock doc)
+// Access: Strictly server-only (no client reads or writes)
+//
+// Collection: auditLogs
+// Document ID: {logId}
+// Access: Admin-only `get`/`list` (limit <= 100), admin-only `create`, immutable (`update`/`delete` denied)
+// Fields:
+//   - action: string (required, 1..100 chars)
+//   - category: string (required, enum: 'theme' | 'schedule' | 'stats' | 'auth' | 'system')
+//   - summary: string (required, 1..400 chars)
+//   - actor: string (required, must equal 'p666z')
+//   - actorUid: string (required, must equal request.auth.uid)
+//   - createdAt: timestamp (required, must equal request.time)
+//   - before: map | null (optional, if map size <= 20)
+//   - after: map | null (optional, if map size <= 20)
+//
+// ===============================================================
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ===============================================================
+    // Authentication & Authorization Helpers
+    // ===============================================================
+
+    // Check if the request comes from an authenticated user.
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    // Check if the authenticated user's UID matches the target UID.
+    function isOwner(uid) {
+      return isAuthenticated() && request.auth.uid == uid;
+    }
+
+    // Verify Firebase Auth custom claims for the single owner account.
+    function hasAdminClaim() {
+      return isAuthenticated()
+        && request.auth.token.get('admin', false) == true
+        && request.auth.token.get('username', '') == 'p666z';
+    }
+
+    // Double-check against the server-managed admins/{uid} document.
+    function hasAdminRecord(uid) {
+      let adminPath = /databases/$(database)/documents/admins/$(uid);
+      return exists(adminPath)
+        && get(adminPath).data.get('role', '') == 'owner'
+        && get(adminPath).data.get('username', '') == 'p666z';
+    }
+
+    // Strict owner-admin check combining custom claims AND Firestore record.
+    function isAdmin() {
+      return hasAdminClaim() && hasAdminRecord(request.auth.uid);
+    }
+
+    // ===============================================================
+    // Generic Validation Helpers
+    // ===============================================================
+
+    function hasExactKeys(data, keys) {
+      return data.keys().hasAll(keys) && data.keys().hasOnly(keys);
+    }
+
+    function isNonEmptyStringMax(value, maxLen) {
+      return value is string && value.size() >= 1 && value.size() <= maxLen;
+    }
+
+    function isValidOverrideCount(value) {
+      return value == null
+        || (value is int && value >= 0 && value <= 100000000);
+    }
+
+    function isValidCounter(value) {
+      return value is int && value >= 0 && value <= 1000000000000;
+    }
+
+    function isValidOptionalSnapshot(data, field) {
+      return !(field in data)
+        || data[field] == null
+        || (data[field] is map && data[field].size() <= 20);
+    }
+
+    // ===============================================================
+    // Domain Validators (used on both create and update)
+    // ===============================================================
+
+    function validThemes() {
+      return ['default', 'halloween', 'christmas', 'newyear', 'autumn', 'spring'];
+    }
+
+    function isValidScheduleEntry(schedules, theme) {
+      return !(theme in schedules)
+        || (schedules[theme] is map && schedules[theme].size() <= 20);
+    }
+
+    function isValidThemeSchedules(schedules) {
+      return schedules is map
+        && schedules.size() <= 6
+        && schedules.keys().hasOnly(validThemes())
+        && isValidScheduleEntry(schedules, 'default')
+        && isValidScheduleEntry(schedules, 'halloween')
+        && isValidScheduleEntry(schedules, 'christmas')
+        && isValidScheduleEntry(schedules, 'newyear')
+        && isValidScheduleEntry(schedules, 'autumn')
+        && isValidScheduleEntry(schedules, 'spring');
+    }
+
+    function isValidSiteConfig(data) {
+      let keys = [
+        'activeTheme',
+        'autoScheduleEnabled',
+        'overlapPriority',
+        'timezone',
+        'themeSchedules',
+        'updatedAt',
+        'updatedBy'
+      ];
+      return hasExactKeys(data, keys)
+        && data.activeTheme is string
+        && data.activeTheme in validThemes()
+        && data.autoScheduleEnabled is bool
+        && data.overlapPriority is list
+        && data.overlapPriority.size() <= 6
+        && data.overlapPriority.hasOnly(validThemes())
+        && data.timezone is string
+        && data.timezone == 'Asia/Baghdad'
+        && isValidThemeSchedules(data.themeSchedules)
+        && data.updatedAt is timestamp
+        && data.updatedAt == request.time
+        && data.updatedBy is string
+        && data.updatedBy == 'p666z';
+    }
+
+    function isValidPublicStats(data) {
+      let keys = [
+        'realVisitors',
+        'realLikes',
+        'visitorsOverride',
+        'likesOverride',
+        'useVisitorsOverride',
+        'useLikesOverride',
+        'updatedAt',
+        'updatedBy'
+      ];
+      return hasExactKeys(data, keys)
+        && isValidCounter(data.realVisitors)
+        && isValidCounter(data.realLikes)
+        && isValidOverrideCount(data.visitorsOverride)
+        && isValidOverrideCount(data.likesOverride)
+        && data.useVisitorsOverride is bool
+        && data.useLikesOverride is bool
+        && data.updatedAt is timestamp
+        && data.updatedAt == request.time
+        && data.updatedBy is string
+        && data.updatedBy == 'p666z';
+    }
+
+    function isValidAuditLog(data) {
+      let requiredKeys = [
+        'action',
+        'category',
+        'summary',
+        'actor',
+        'actorUid',
+        'createdAt'
+      ];
+      let allowedKeys = [
+        'action',
+        'category',
+        'summary',
+        'actor',
+        'actorUid',
+        'createdAt',
+        'before',
+        'after'
+      ];
+      let validCategories = ['theme', 'schedule', 'stats', 'auth', 'system'];
+      return data.keys().hasAll(requiredKeys)
+        && data.keys().hasOnly(allowedKeys)
+        && isNonEmptyStringMax(data.action, 100)
+        && data.category is string
+        && data.category in validCategories
+        && isNonEmptyStringMax(data.summary, 400)
+        && data.actor is string
+        && data.actor == 'p666z'
+        && data.actorUid is string
+        && data.actorUid == request.auth.uid
+        && data.createdAt is timestamp
+        && data.createdAt == request.time
+        && isValidOptionalSnapshot(data, 'before')
+        && isValidOptionalSnapshot(data, 'after');
+    }
+
+    // ===============================================================
+    // Collection Rules
+    // ===============================================================
+
+    // 1. Site configuration (singleton): public read for theme & schedules, admin-only write.
+    match /config/site {
+      allow get: if true;
+      allow list: if false;
+      allow create, update: if isAdmin() && isValidSiteConfig(request.resource.data);
+      allow delete: if false;
+    }
+
+    // 2. Public stats & overrides (singleton): public read, admin-only write.
+    //    Regular visitor increments must go through the backend GAS/Cloud Function endpoint.
+    match /stats/public {
+      allow get: if true;
+      allow list: if false;
+      allow create, update: if isAdmin() && isValidPublicStats(request.resource.data);
+      allow delete: if false;
+    }
+
+    // 3. Admin identity records: self or admin can read single doc; strictly server-managed.
+    match /admins/{uid} {
+      allow get: if isOwner(uid) || isAdmin();
+      allow list: if false;
+      allow create, update, delete: if false;
+    }
+
+    // 4. Internal system docs (including system/bootstrap lock): strictly server-only.
+    match /system/{docId} {
+      allow read, write: if false;
+    }
+
+    // 5. Immutable audit trail: admin-only read (bounded list) & append-only create.
+    match /auditLogs/{logId} {
+      allow get: if isAdmin();
+      allow list: if isAdmin()
+        && request.query.limit != null
+        && request.query.limit <= 100;
+      allow create: if isAdmin() && isValidAuditLog(request.resource.data);
+      allow update, delete: if false;
+    }
+
+    // 6. Default deny for all other documents and subcollections.
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

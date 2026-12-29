@@ -1,0 +1,234 @@
+/* ============================================================
+   P666Z — Christmas Theme (Lazy-Loaded)
+   Palette: Christmas Red, Pine Green, Snow White, Champagne Gold
+   ============================================================ */
+
+:root[data-season="christmas"] {
+  color-scheme: dark;
+  --page: #0c1f17;
+  --page-grad:
+    radial-gradient(circle at 16% 12%, rgba(200, 40, 56, 0.24), transparent 38%),
+    radial-gradient(circle at 86% 16%, rgba(230, 197, 122, 0.16), transparent 38%),
+    radial-gradient(circle at 50% 90%, rgba(22, 82, 58, 0.52), transparent 48%),
+    linear-gradient(180deg, #0b1c15 0%, #102a20 55%, #091712 100%);
+  --surface: rgba(18, 43, 33, 0.84);
+  --surface-solid: #122b21;
+  --surface-soft: rgba(255, 255, 255, 0.08);
+  --ink: #eef4f0;
+  --ink-strong: #ffffff;
+  --muted: #b7ccc0;
+  --line: rgba(230, 197, 122, 0.2);
+  --line-strong: rgba(230, 197, 122, 0.38);
+  --accent: #e03a48;
+  --accent-strong: #f2c96b;
+  --accent-2: #f2c96b;
+  --accent-soft: rgba(224, 58, 72, 0.18);
+  --accent-text: #ffffff;
+  --like-color: #f04c5a;
+  --like-soft: rgba(224, 58, 72, 0.2);
+  --status-color: #f2c96b;
+  --header-bg: rgba(11, 28, 21, 0.86);
+  --shadow-lg: 0 32px 84px -18px rgba(0, 0, 0, 0.65), 0 0 38px rgba(230, 197, 122, 0.12);
+  --shadow-md: 0 18px 44px -12px rgba(0, 0, 0, 0.5);
+  --shadow-sm: 0 8px 22px -6px rgba(0, 0, 0, 0.38);
+}
+
+/* Seasonal Logo Transformation with Santa Hat */
+[data-season="christmas"] .brand-mark {
+  background: linear-gradient(145deg, #d92b3a, #8c1522);
+  color: #fff6dc;
+  border: 1px solid rgba(242, 201, 107, 0.5);
+  box-shadow: 0 0 20px rgba(217, 43, 58, 0.42);
+}
+
+[data-season="christmas"] .brand-name {
+  background: linear-gradient(90deg, #fff5d6, #f2c96b);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+[data-season="christmas"] .xm-logo-hat {
+  width: 39px;
+  height: 31px;
+  top: -17px;
+  inset-inline-start: -11px;
+  transform: rotate(-14deg);
+  animation: xmHatTilt 4.2s ease-in-out infinite;
+}
+
+[data-season="christmas"] .xm-logo-holly {
+  width: 28px;
+  height: 18px;
+}
+
+[data-season="christmas"] .xm-portrait-hat {
+  width: 122px;
+  height: 98px;
+  top: -26px;
+  inset-inline-start: 4px;
+  transform: rotate(-16deg);
+}
+
+[data-season="christmas"] .xm-card-holly {
+  width: 62px;
+  height: 40px;
+  top: -18px;
+  inset-inline-end: -16px;
+  transform: rotate(18deg);
+}
+
+[data-season="christmas"] .header-follow {
+  background: linear-gradient(145deg, #dc2f3e, #9e1825);
+  color: #ffffff;
+  border: 1px solid rgba(242, 201, 107, 0.45);
+  box-shadow: 0 8px 20px -6px rgba(217, 43, 58, 0.5);
+}
+
+[data-season="christmas"] .button-primary {
+  background: linear-gradient(145deg, #dc2f3e, #9e1825);
+  border: 1px solid rgba(242, 201, 107, 0.42);
+}
+
+[data-season="christmas"] .orbit-two {
+  border-color: rgba(242, 201, 107, 0.55);
+}
+
+/* Garland Lights across top under header */
+.xm-garland-top {
+  position: absolute;
+  top: 74px;
+  inset-inline: 0;
+  height: 52px;
+  opacity: 0.9;
+}
+
+.xm-garland-top svg {
+  width: 100%;
+  height: 100%;
+}
+
+/* Falling Snowflakes */
+.xm-snow-field {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+
+.xm-flake {
+  position: absolute;
+  top: -40px;
+  opacity: 0.72;
+  animation: xmSnowFall linear infinite;
+}
+
+.xm-flake svg {
+  width: 100%;
+  height: 100%;
+}
+
+/* Corner Christmas Tree */
+.xm-tree-corner {
+  position: absolute;
+  bottom: -14px;
+  left: clamp(-14px, 0.8vw, 22px);
+  width: clamp(104px, 10vw, 174px);
+  filter: drop-shadow(0 12px 26px rgba(0, 0, 0, 0.45));
+}
+
+/* Gift Boxes & Candy Cane */
+.xm-gifts-corner {
+  position: absolute;
+  bottom: -8px;
+  right: clamp(-10px, 0.6vw, 24px);
+  display: flex;
+  align-items: flex-end;
+}
+
+.xm-gift-main {
+  width: clamp(66px, 6.2vw, 106px);
+  filter: drop-shadow(0 10px 22px rgba(0, 0, 0, 0.4));
+}
+
+.xm-gift-sub {
+  width: clamp(46px, 4.4vw, 72px);
+  margin-inline-start: -18px;
+}
+
+.xm-cane {
+  width: clamp(28px, 2.8vw, 46px);
+  margin-inline-start: -10px;
+  transform: rotate(16deg);
+}
+
+/* Golden Bell & Reindeer tucked in outer upper margins */
+.xm-bell-corner {
+  position: absolute;
+  top: 104px;
+  right: 8px;
+  width: clamp(50px, 4.6vw, 74px);
+  transform-origin: top center;
+  animation: xmBellSwing 4.6s ease-in-out infinite;
+}
+
+.xm-reindeer-corner {
+  position: absolute;
+  top: 120px;
+  left: 8px;
+  width: clamp(52px, 5vw, 80px);
+  opacity: 0.85;
+}
+
+.xm-bulb-twinkle {
+  animation: xmTwinkle 2.1s ease-in-out infinite alternate;
+}
+
+.xm-delay-1 {
+  animation-delay: 0.7s;
+}
+
+.xm-delay-2 {
+  animation-delay: 1.4s;
+}
+
+.xm-star-glow {
+  transform-origin: 90px 24px;
+  animation: xmStarPulse 2.8s ease-in-out infinite alternate;
+}
+
+@keyframes xmSnowFall {
+  0% { transform: translateY(-20px) translateX(0) rotate(0deg); opacity: 0; }
+  12% { opacity: 0.8; }
+  50% { transform: translateY(50vh) translateX(18px) rotate(180deg); }
+  90% { opacity: 0.7; }
+  100% { transform: translateY(106vh) translateX(-14px) rotate(360deg); opacity: 0; }
+}
+
+@keyframes xmTwinkle {
+  from { opacity: 0.58; filter: brightness(0.9); }
+  to { opacity: 1; filter: brightness(1.3); }
+}
+
+@keyframes xmBellSwing {
+  0%, 100% { transform: rotate(-6deg); }
+  50% { transform: rotate(6deg); }
+}
+
+@keyframes xmHatTilt {
+  0%, 100% { transform: rotate(-14deg) translateY(0); }
+  50% { transform: rotate(-10deg) translateY(-2px); }
+}
+
+@keyframes xmStarPulse {
+  from { opacity: 0.82; transform: scale(0.95); }
+  to { opacity: 1; transform: scale(1.08); }
+}
+
+@media (max-width: 760px) {
+  .xm-garland-top { top: 64px; height: 42px; opacity: 0.72; }
+  .xm-reindeer-corner, .xm-bell-corner, .xm-gift-sub, .xm-cane { display: none; }
+  .xm-tree-corner { width: 96px; left: -10px; opacity: 0.86; }
+  .xm-gift-main { width: 72px; }
+  .xm-gifts-corner { right: -4px; bottom: -4px; }
+  .xm-portrait-hat { width: 100px; height: 80px; top: -22px; }
+}
